@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ecommerce
+    username: ecommerce
+    password: ecommerce
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+app:
+  security:
+    jwt:
+      secret: "PLEASE_CHANGE_ME_TO_A_LONG_RANDOM_SECRET_32+_CHARS"
+      expiration-seconds: 86400
+  cors:
+    allowed-origins: "http://localhost:5173,http://localhost:3000"
+  storage:
+    upload-dir: "src/main/resources/static/uploads"
+  shop:
+    currency: "PLN"
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
