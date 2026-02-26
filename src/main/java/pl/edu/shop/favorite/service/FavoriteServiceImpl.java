@@ -16,27 +16,27 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FavoriteServiceImpl implements FavoriteService {
 
-    private final FavoriteRepository favRepo;
-    private final ProductRepository productRepo;
+    private final FavoriteRepository favoriteRepository;
+    private final ProductRepository productRepository;
 
-    public void add(User user, Long productId) {
-        if (favRepo.findByUser_IdAndProduct_Id(user.getId(), productId).isPresent()) return;
-        Product p = productRepo.findById(productId).orElseThrow(() -> new NotFoundException("Product not found"));
-        Favorite f = new Favorite();
-        f.setUser(user);
-        f.setProduct(p);
-        favRepo.save(f);
+    public void addProductToFavorite(User user, Long productId) {
+        if (favoriteRepository.findByUserIdAndProductId(user.getId(), productId).isPresent()) return;
+        Product product = productRepository.findById(productId).orElseThrow(() -> new NotFoundException("Product not found"));
+        Favorite favorite = new Favorite();
+        favorite.setUser(user);
+        favorite.setProduct(product);
+        favoriteRepository.save(favorite);
     }
 
-    public void remove(User user, Long productId) {
-        favRepo.findByUser_IdAndProduct_Id(user.getId(), productId).ifPresent(favRepo::delete);
+    public void removeProductToFavorite(User user, Long productId) {
+        favoriteRepository.findByUserIdAndProductId(user.getId(), productId).ifPresent(favoriteRepository::delete);
     }
 
     public List<FavoriteItemResponse> list(User user) {
-        return favRepo.findAllForUser(user.getId()).stream().map(f -> {
-            var p = f.getProduct();
-            String main = p.getImages().isEmpty() ? null : p.getImages().get(0).getPath();
-            return new FavoriteItemResponse(p.getId(), p.getName(), main);
+        return favoriteRepository.findAllForUser(user.getId()).stream().map(favorite -> {
+            Product product = favorite.getProduct();
+            String main = product.getImages().isEmpty() ? null : product.getImages().get(0).getPath();
+            return new FavoriteItemResponse(product.getId(), product.getName(), main);
         }).toList();
     }
 

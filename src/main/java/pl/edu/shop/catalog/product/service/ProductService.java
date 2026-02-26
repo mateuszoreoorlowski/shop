@@ -7,13 +7,13 @@ import pl.edu.shop.catalog.product.dto.*;
 public interface ProductService {
         Page<ProductListItemResponse> search(String q, String categorySlug, int page, int size, String sort);
 
-        ProductResponse get(Long id);
+        ProductResponse getProduct(Long id);
 
-        ProductResponse create(CreateProductRequest req);
+        ProductResponse createProduct(CreateProductRequest request);
 
-        ProductResponse update(Long id, UpdateProductRequest req);
+        ProductResponse updateProduct(Long id, UpdateProductRequest request);
 
-        ProductResponse updateStock(Long id, UpdateStockRequest req);
+        ProductResponse updateStock(Long id, UpdateStockRequest request);
 
         UploadImageResponse uploadImage(Long productId, MultipartFile file);
 

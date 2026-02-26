@@ -23,27 +23,27 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryRepository.findAll().stream().map(c -> new CategoryResponse(c.getId(), c.getName(), c.getSlug())).toList();
     }
 
-    public CategoryResponse create(CreateCategoryRequest req) {
-        String slug = SlugUtil.toSlug(req.getName());
+    public CategoryResponse createCategory(CreateCategoryRequest request) {
+        String slug = SlugUtil.toSlug(request.getName());
         if (categoryRepository.existsBySlug(slug)) throw new ConflictException("Category slug already exists");
         Category category = new Category();
-        category.setName(req.getName());
+        category.setName(request.getName());
         category.setSlug(slug);
         categoryRepository.save(category);
         return new CategoryResponse(category.getId(), category.getName(), category.getSlug());
     }
 
-    public CategoryResponse update(Long id, UpdateCategoryRequest req) {
+    public CategoryResponse updateCategory(Long id, UpdateCategoryRequest request) {
         Category category = categoryRepository.findById(id).orElseThrow(() -> new NotFoundException("Category not found"));
-        String slug = SlugUtil.toSlug(req.getName());
+        String slug = SlugUtil.toSlug(request.getName());
         if (!category.getSlug().equals(slug) && categoryRepository.existsBySlug(slug)) throw new ConflictException("Category slug already exists");
-        category.setName(req.getName());
+        category.setName(request.getName());
         category.setSlug(slug);
         categoryRepository.save(category);
         return new CategoryResponse(category.getId(), category.getName(), category.getSlug());
     }
 
-    public void delete(Long id) {
+    public void deleteCategory(Long id) {
         if (!categoryRepository.existsById(id)) throw new NotFoundException("Category not found");
         categoryRepository.deleteById(id);
     }

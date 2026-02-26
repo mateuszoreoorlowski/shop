@@ -19,29 +19,29 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CartPricingServiceImpl implements CartPricingService{
 
-    private final ProductRepository productRepo;
+    private final ProductRepository productRepository;
     private final CouponService couponService;
     private final AppProperties props;
 
-    public PriceCartResponse price(PriceCartRequest req) {
-        List<Long> ids = req.getItems().stream().map(PriceCartRequest.Item::getProductId).toList();
+    public PriceCartResponse price(PriceCartRequest request) {
+        List<Long> ids = request.getItems().stream().map(PriceCartRequest.Item::getProductId).toList();
         Map<Long, Integer> qty = new HashMap<>();
-        for (var it : req.getItems()) qty.put(it.getProductId(), it.getQuantity());
+        for (var it : request.getItems()) qty.put(it.getProductId(), it.getQuantity());
 
-        List<Product> products = productRepo.findAllById(ids);
+        List<Product> products = productRepository.findAllById(ids);
         if (products.size() != ids.size()) throw new NotFoundException("Some products not found");
 
         BigDecimal total = BigDecimal.ZERO;
-        for (Product p : products) {
-            int q = qty.get(p.getId());
-            total = total.add(p.getPrice().multiply(BigDecimal.valueOf(q)));
+        for (Product product : products) {
+            int q = qty.get(product.getId());
+            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(q)));
         }
 
         BigDecimal discount = BigDecimal.ZERO;
         String applied = null;
-        if (req.getCouponCode() != null && !req.getCouponCode().isBlank()) {
-            discount = couponService.calculateDiscount(req.getCouponCode(), total);
-            applied = req.getCouponCode().trim().toUpperCase();
+        if (request.getCouponCode() != null && !request.getCouponCode().isBlank()) {
+            discount = couponService.calculateDiscount(request.getCouponCode(), total);
+            applied = request.getCouponCode().trim().toUpperCase();
         }
 
         BigDecimal finalTotal = total.subtract(discount);

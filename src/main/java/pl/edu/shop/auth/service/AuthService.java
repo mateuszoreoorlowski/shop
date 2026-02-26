@@ -21,28 +21,28 @@ public class AuthService {
     private final BCryptPasswordEncoder encoder;
     private final JwtService jwtService;
 
-    public AuthResponse register(RegisterRequest req) {
-        if (userRepository.existsByEmail(req.getEmail())) {
+    public AuthResponse register(RegisterRequest request) {
+        if (userRepository.existsByEmail(request.getEmail())) {
             throw new ConflictException("Email already used");
         }
-        User u = new User();
-        u.setEmail(req.getEmail().toLowerCase());
-        u.setPasswordHash(encoder.encode(req.getPassword()));
-        u.setRole(Role.USER);
-        userRepository.save(u);
+        User user = new User();
+        user.setEmail(request.getEmail().toLowerCase());
+        user.setPasswordHash(encoder.encode(request.getPassword()));
+        user.setRole(Role.USER);
+        userRepository.save(user);
 
-        String token = jwtService.generateToken(u.getEmail(), u.getRole().name());
-        return new AuthResponse(token, u.getEmail(), u.getRole().name());
+        String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
+        return new AuthResponse(token, user.getEmail(), user.getRole().name());
     }
 
-    public AuthResponse login(LoginRequest req) {
-        User u = userRepository.findByEmail(req.getEmail().toLowerCase())
+    public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().toLowerCase())
                 .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
 
-        if (!encoder.matches(req.getPassword(), u.getPasswordHash())) {
+        if (!encoder.matches(request.getPassword(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid credentials");
         }
-        String token = jwtService.generateToken(u.getEmail(), u.getRole().name());
-        return new AuthResponse(token, u.getEmail(), u.getRole().name());
+        String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
+        return new AuthResponse(token, user.getEmail(), user.getRole().name());
     }
 }

@@ -8,7 +8,7 @@ import pl.edu.shop.security.UserPrincipal;
 import pl.edu.shop.user.dto.UserResponse;
 
 @RestController
-@RequestMapping("/api/me")
+@RequestMapping("/users")
 public class UserController {
 
     @GetMapping

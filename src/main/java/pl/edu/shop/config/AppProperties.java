@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 @Component
 @ConfigurationProperties(prefix = "app")
 public class AppProperties {
+
     private Security security = new Security();
     private Cors cors = new Cors();
     private Storage storage = new Storage();

@@ -9,35 +9,35 @@ import pl.edu.shop.catalog.product.dto.*;
 import pl.edu.shop.catalog.product.service.ProductService;
 
 @RestController
-@RequestMapping("/api/admin/products")
+@RequestMapping("/admin/products")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminProductController {
 
-    private final ProductService service;
+    private final ProductService productService;
 
     @PostMapping
-    public ProductResponse create(@Valid @RequestBody CreateProductRequest req) {
-        return service.create(req);
+    public ProductResponse createProduct(@Valid @RequestBody CreateProductRequest request) {
+        return productService.createProduct(request);
     }
 
     @PutMapping("/{id}")
-    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest req) {
-        return service.update(id, req);
+    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody UpdateProductRequest request) {
+        return productService.updateProduct(id, request);
     }
 
     @PatchMapping("/{id}/stock")
-    public ProductResponse updateStock(@PathVariable Long id, @Valid @RequestBody UpdateStockRequest req) {
-        return service.updateStock(id, req);
+    public ProductResponse updateStock(@PathVariable Long id, @Valid @RequestBody UpdateStockRequest request) {
+        return productService.updateStock(id, request);
     }
 
     @PostMapping("/{id}/images")
-    public UploadImageResponse upload(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
-        return service.uploadImage(id, file);
+    public UploadImageResponse uploadImage(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+        return productService.uploadImage(id, file);
     }
 
     @DeleteMapping("/{productId}/images/{imageId}")
     public void deleteImage(@PathVariable Long productId, @PathVariable Long imageId) {
-        service.deleteImage(productId, imageId);
+        productService.deleteImage(productId, imageId);
     }
 }

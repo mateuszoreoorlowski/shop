@@ -10,7 +10,7 @@ import pl.edu.shop.catalog.category.dto.UpdateCategoryRequest;
 import pl.edu.shop.catalog.category.service.CategoryService;
 
 @RestController
-@RequestMapping("/api/admin/categories")
+@RequestMapping("/admin/categories")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminCategoryController {
@@ -18,17 +18,17 @@ public class AdminCategoryController {
     private final CategoryService categoryService;
 
     @PostMapping
-    public CategoryResponse create(@Valid @RequestBody CreateCategoryRequest request) {
-        return categoryService.create(request);
+    public CategoryResponse createCategory(@Valid @RequestBody CreateCategoryRequest request) {
+        return categoryService.createCategory(request);
     }
 
     @PutMapping("/{id}")
-    public CategoryResponse update(@PathVariable Long id, @Valid @RequestBody UpdateCategoryRequest req) {
-        return categoryService.update(id, req);
+    public CategoryResponse updateCategory(@PathVariable Long id, @Valid @RequestBody UpdateCategoryRequest request) {
+        return categoryService.updateCategory(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        categoryService.delete(id);
+    public void deleteCategory(@PathVariable Long id) {
+        categoryService.deleteCategory(id);
     }
 }

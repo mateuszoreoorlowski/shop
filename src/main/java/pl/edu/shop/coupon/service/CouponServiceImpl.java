@@ -23,92 +23,92 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CouponServiceImpl implements CouponService {
 
-    private final CouponRepository couponRepo;
-    private final CouponRedemptionRepository redemptionRepo;
+    private final CouponRepository couponRepository;
+    private final CouponRedemptionRepository couponRedemptionRepository;
     private final Clock clock;
 
     public BigDecimal calculateDiscount(String codeRaw, BigDecimal cartTotal) {
-        Coupon c = getActive(codeRaw);
+        Coupon coupon = getActive(codeRaw);
 
-        validateBusiness(c, cartTotal);
+        validateBusiness(coupon, cartTotal);
 
-        if (c.getType() == CouponType.FIXED) {
-            return c.getValue().min(cartTotal);
+        if (coupon.getType() == CouponType.FIXED) {
+            return coupon.getValue().min(cartTotal);
         }
         // percent
-        BigDecimal percent = c.getValue();
+        BigDecimal percent = coupon.getValue();
         BigDecimal disc = cartTotal.multiply(percent).divide(BigDecimal.valueOf(100));
         return disc.min(cartTotal);
     }
 
     public Coupon getActive(String codeRaw) {
         String code = codeRaw.trim().toUpperCase();
-        Coupon c = couponRepo.findByCode(code).orElseThrow(() -> new NotFoundException("Coupon not found"));
-        if (!c.isActive()) throw new BadRequestException("Coupon is not active");
-        return c;
+        Coupon coupon = couponRepository.findByCode(code).orElseThrow(() -> new NotFoundException("Coupon not found"));
+        if (!coupon.isActive()) throw new BadRequestException("Coupon is not active");
+        return coupon;
     }
 
-    public void validateBusiness(Coupon c, BigDecimal cartTotal) {
+    public void validateBusiness(Coupon coupon, BigDecimal cartTotal) {
         Instant now = Instant.now(clock);
-        if (c.getValidFrom() != null && now.isBefore(c.getValidFrom())) throw new BadRequestException("Coupon not yet valid");
-        if (c.getValidTo() != null && now.isAfter(c.getValidTo())) throw new BadRequestException("Coupon expired");
-        if (c.getMinTotal() != null && cartTotal.compareTo(c.getMinTotal()) < 0) throw new BadRequestException("Cart total too low");
-        if (c.getMaxUses() != null && c.getUsedCount() >= c.getMaxUses()) throw new BadRequestException("Coupon usage limit reached");
+        if (coupon.getValidFrom() != null && now.isBefore(coupon.getValidFrom())) throw new BadRequestException("Coupon not yet valid");
+        if (coupon.getValidTo() != null && now.isAfter(coupon.getValidTo())) throw new BadRequestException("Coupon expired");
+        if (coupon.getMinTotal() != null && cartTotal.compareTo(coupon.getMinTotal()) < 0) throw new BadRequestException("Cart total too low");
+        if (coupon.getMaxUses() != null && coupon.getUsedCount() >= coupon.getMaxUses()) throw new BadRequestException("Coupon usage limit reached");
     }
 
     /** Wywołuj w transakcji tworzenia zamówienia */
     public BigDecimal applyAndRedeem(String codeRaw, BigDecimal cartTotal, User user) {
         if (codeRaw == null || codeRaw.isBlank()) return BigDecimal.ZERO;
 
-        Coupon c = getActive(codeRaw);
-        validateBusiness(c, cartTotal);
+        Coupon coupon = getActive(codeRaw);
+        validateBusiness(coupon, cartTotal);
 
-        if (redemptionRepo.existsByCoupon_IdAndUser_Id(c.getId(), user.getId())) {
+        if (couponRedemptionRepository.existsByCouponIdAndUserId(coupon.getId(), user.getId())) {
             throw new BadRequestException("Coupon already used by this user");
         }
 
-        BigDecimal discount = calculateDiscount(c.getCode(), cartTotal);
+        BigDecimal discount = calculateDiscount(coupon.getCode(), cartTotal);
 
-        c.setUsedCount(c.getUsedCount() + 1);
-        couponRepo.save(c);
+        coupon.setUsedCount(coupon.getUsedCount() + 1);
+        couponRepository.save(coupon);
 
-        CouponRedemption r = new CouponRedemption();
-        r.setCoupon(c);
-        r.setUser(user);
-        r.setRedeemedAt(Instant.now(clock));
-        redemptionRepo.save(r);
+        CouponRedemption couponRedemption = new CouponRedemption();
+        couponRedemption.setCoupon(coupon);
+        couponRedemption.setUser(user);
+        couponRedemption.setRedeemedAt(Instant.now(clock));
+        couponRedemptionRepository.save(couponRedemption);
 
         return discount;
     }
 
     public List<CouponResponse> list() {
-        return couponRepo.findAll().stream().map(this::toDto).toList();
+        return couponRepository.findAll().stream().map(this::toDto).toList();
     }
 
-    public CouponResponse create(CreateCouponRequest req) {
-        String code = req.getCode().trim().toUpperCase();
-        if (couponRepo.existsByCode(code)) throw new ConflictException("Coupon code already exists");
+    public CouponResponse createCoupon(CreateCouponRequest request) {
+        String code = request.getCode().trim().toUpperCase();
+        if (couponRepository.existsByCode(code)) throw new ConflictException("Coupon code already exists");
 
-        Coupon c = new Coupon();
-        c.setCode(code);
-        c.setType(req.getType());
-        c.setValue(req.getValue());
-        c.setValidFrom(req.getValidFrom());
-        c.setValidTo(req.getValidTo());
-        c.setMinTotal(req.getMinTotal());
-        c.setMaxUses(req.getMaxUses());
-        c.setActive(req.getActive() == null || req.getActive());
-        c.setUsedCount(0);
-        couponRepo.save(c);
+        Coupon coupon = new Coupon();
+        coupon.setCode(code);
+        coupon.setType(request.getType());
+        coupon.setValue(request.getValue());
+        coupon.setValidFrom(request.getValidFrom());
+        coupon.setValidTo(request.getValidTo());
+        coupon.setMinTotal(request.getMinTotal());
+        coupon.setMaxUses(request.getMaxUses());
+        coupon.setActive(request.getActive() == null || request.getActive());
+        coupon.setUsedCount(0);
+        couponRepository.save(coupon);
 
-        return toDto(c);
+        return toDto(coupon);
     }
 
-    private CouponResponse toDto(Coupon c) {
+    private CouponResponse toDto(Coupon coupon) {
         return new CouponResponse(
-                c.getId(), c.getCode(), c.getType(), c.getValue(),
-                c.getValidFrom(), c.getValidTo(), c.getMinTotal(),
-                c.getMaxUses(), c.getUsedCount(), c.isActive()
+                coupon.getId(), coupon.getCode(), coupon.getType(), coupon.getValue(),
+                coupon.getValidFrom(), coupon.getValidTo(), coupon.getMinTotal(),
+                coupon.getMaxUses(), coupon.getUsedCount(), coupon.isActive()
         );
     }
 

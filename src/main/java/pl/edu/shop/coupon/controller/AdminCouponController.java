@@ -11,7 +11,7 @@ import pl.edu.shop.coupon.service.CouponService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/coupons")
+@RequestMapping("/admin/coupons")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminCouponController {
@@ -24,7 +24,7 @@ public class AdminCouponController {
     }
 
     @PostMapping
-    public CouponResponse create(@Valid @RequestBody CreateCouponRequest req) {
-        return couponService.create(req);
+    public CouponResponse createCoupon(@Valid @RequestBody CreateCouponRequest request) {
+        return couponService.createCoupon(request);
     }
 }

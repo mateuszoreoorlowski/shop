@@ -9,8 +9,12 @@ import java.util.List;
 
 public interface CategoryService {
     List<CategoryResponse> list();
-    CategoryResponse create(CreateCategoryRequest req);
-    CategoryResponse update(Long id, UpdateCategoryRequest req);
-    void delete(Long id);
+
+    CategoryResponse createCategory(CreateCategoryRequest request);
+
+    CategoryResponse updateCategory(Long id, UpdateCategoryRequest request);
+
+    void deleteCategory(Long id);
+
     Category getEntity(Long id);
 }

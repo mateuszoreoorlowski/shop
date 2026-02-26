@@ -11,7 +11,7 @@ import pl.edu.shop.user.service.UserService;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/favorites")
+@RequestMapping("/favorites")
 @RequiredArgsConstructor
 public class FavoriteController {
 
@@ -20,19 +20,19 @@ public class FavoriteController {
 
     @GetMapping
     public List<FavoriteItemResponse> list(Authentication auth) {
-        UserPrincipal p = (UserPrincipal) auth.getPrincipal();
-        return favoriteService.list(userService.getByEmail(p.getEmail()));
+        UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
+        return favoriteService.list(userService.getByEmail(principal.getEmail()));
     }
 
     @PostMapping("/{productId}")
-    public void add(Authentication auth, @PathVariable Long productId) {
-        UserPrincipal p = (UserPrincipal) auth.getPrincipal();
-        favoriteService.add(userService.getByEmail(p.getEmail()), productId);
+    public void addProductToFavorite(Authentication auth, @PathVariable Long productId) {
+        UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
+        favoriteService.addProductToFavorite(userService.getByEmail(principal.getEmail()), productId);
     }
 
     @DeleteMapping("/{productId}")
-    public void remove(Authentication auth, @PathVariable Long productId) {
-        UserPrincipal p = (UserPrincipal) auth.getPrincipal();
-        favoriteService.remove(userService.getByEmail(p.getEmail()), productId);
+    public void removeProductToFavorite(Authentication auth, @PathVariable Long productId) {
+        UserPrincipal principal = (UserPrincipal) auth.getPrincipal();
+        favoriteService.removeProductToFavorite(userService.getByEmail(principal.getEmail()), productId);
     }
 }

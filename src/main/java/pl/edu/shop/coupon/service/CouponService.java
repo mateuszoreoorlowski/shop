@@ -9,10 +9,16 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface CouponService {
+
     BigDecimal calculateDiscount(String codeRaw, BigDecimal cartTotal);
+
     Coupon getActive(String codeRaw);
+
     void validateBusiness(Coupon c, BigDecimal cartTotal);
+
     BigDecimal applyAndRedeem(String codeRaw, BigDecimal cartTotal, User user);
+
     List<CouponResponse> list();
-    CouponResponse create(CreateCouponRequest req);
+
+    CouponResponse createCoupon(CreateCouponRequest request);
 }

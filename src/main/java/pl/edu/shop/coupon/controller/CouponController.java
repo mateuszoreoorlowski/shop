@@ -14,7 +14,7 @@ import pl.edu.shop.coupon.service.CouponService;
 import java.math.BigDecimal;
 
 @RestController
-@RequestMapping("/api/coupons")
+@RequestMapping("/coupons")
 @RequiredArgsConstructor
 public class CouponController {
 
@@ -22,10 +22,10 @@ public class CouponController {
     private final AppProperties props;
 
     @PostMapping("/validate")
-    public ValidateCouponResponse validate(@Valid @RequestBody ValidateCouponRequest req) {
+    public ValidateCouponResponse validate(@Valid @RequestBody ValidateCouponRequest request) {
         try {
-            BigDecimal disc = couponService.calculateDiscount(req.getCode(), req.getCartTotal());
-            return new ValidateCouponResponse(true, disc, "OK");
+            BigDecimal discount = couponService.calculateDiscount(request.getCode(), request.getCartTotal());
+            return new ValidateCouponResponse(true, discount, "OK");
         } catch (Exception e) {
             return new ValidateCouponResponse(false, BigDecimal.ZERO, e.getMessage());
         }

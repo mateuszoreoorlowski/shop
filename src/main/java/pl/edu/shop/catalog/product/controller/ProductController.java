@@ -8,11 +8,11 @@ import pl.edu.shop.catalog.product.dto.ProductResponse;
 import pl.edu.shop.catalog.product.service.ProductService;
 
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/products")
 @RequiredArgsConstructor
 public class ProductController {
 
-    private final ProductService service;
+    private final ProductService productService;
 
     @GetMapping
     public Page<ProductListItemResponse> search(
@@ -22,11 +22,11 @@ public class ProductController {
             @RequestParam(defaultValue = "12") int size,
             @RequestParam(defaultValue = "idDesc") String sort
     ) {
-        return service.search(q, category, page, size, sort);
+        return productService.search(q, category, page, size, sort);
     }
 
     @GetMapping("/{id}")
-    public ProductResponse get(@PathVariable Long id) {
-        return service.get(id);
+    public ProductResponse getProduct(@PathVariable Long id) {
+        return productService.getProduct(id);
     }
 }
